@@ -1,0 +1,349 @@
+### Finance Dashboard Backend — API Test File
+### Use with VS Code "REST Client" extension or as reference for Postman
+### Replace {{token}} with the accessToken returned from login/register
+
+@baseUrl = http://localhost:5000/api
+@token = PASTE_YOUR_ACCESS_TOKEN_HERE
+
+# ─────────────────────────────────────────
+# HEALTH CHECK
+# ─────────────────────────────────────────
+
+### Health Check
+GET http://localhost:5000/health
+
+# ─────────────────────────────────────────
+# AUTH
+# ─────────────────────────────────────────
+
+### Register Admin
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Super Admin",
+  "email": "admin@finance.com",
+  "password": "Admin@123",
+  "role": "admin"
+}
+
+###
+
+### Register Analyst
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Alice Analyst",
+  "email": "analyst@finance.com",
+  "password": "Analyst@123",
+  "role": "analyst"
+}
+
+###
+
+### Register Viewer
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Victor Viewer",
+  "email": "viewer@finance.com",
+  "password": "Viewer@123",
+  "role": "viewer"
+}
+
+###
+
+### Login (copy accessToken from response into @token above)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@finance.com",
+  "password": "Admin@123"
+}
+
+###
+
+### Get My Profile
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+###
+
+### Refresh Token
+POST {{baseUrl}}/auth/refresh-token
+Content-Type: application/json
+
+{
+  "refreshToken": "PASTE_REFRESH_TOKEN_HERE"
+}
+
+###
+
+### Logout
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "refreshToken": "PASTE_REFRESH_TOKEN_HERE"
+}
+
+# ─────────────────────────────────────────
+# FINANCIAL RECORDS
+# ─────────────────────────────────────────
+
+### Create Income Record (admin only)
+POST {{baseUrl}}/records
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Monthly Salary",
+  "amount": 75000,
+  "type": "income",
+  "category": "salary",
+  "date": "2024-08-01",
+  "notes": "Regular monthly salary"
+}
+
+###
+
+### Create Expense Record (admin only)
+POST {{baseUrl}}/records
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Office Rent",
+  "amount": 18000,
+  "type": "expense",
+  "category": "utilities",
+  "date": "2024-08-05",
+  "notes": "Monthly office rent"
+}
+
+###
+
+### Get All Records (paginated)
+GET {{baseUrl}}/records?page=1&limit=10
+Authorization: Bearer {{token}}
+
+###
+
+### Get Records — filter by type
+GET {{baseUrl}}/records?type=income
+Authorization: Bearer {{token}}
+
+###
+
+### Get Records — filter by category
+GET {{baseUrl}}/records?category=salary
+Authorization: Bearer {{token}}
+
+###
+
+### Get Records — date range filter
+GET {{baseUrl}}/records?startDate=2024-01-01&endDate=2024-12-31
+Authorization: Bearer {{token}}
+
+###
+
+### Get Records — amount range filter
+GET {{baseUrl}}/records?minAmount=10000&maxAmount=100000
+Authorization: Bearer {{token}}
+
+###
+
+### Get Records — full text search
+GET {{baseUrl}}/records?search=salary
+Authorization: Bearer {{token}}
+
+###
+
+### Get Records — sort by amount ascending
+GET {{baseUrl}}/records?sortBy=amount&order=asc
+Authorization: Bearer {{token}}
+
+###
+
+### Get Single Record
+GET {{baseUrl}}/records/PASTE_RECORD_ID_HERE
+Authorization: Bearer {{token}}
+
+###
+
+### Update Record (admin only)
+PATCH {{baseUrl}}/records/PASTE_RECORD_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Updated Salary",
+  "amount": 80000,
+  "notes": "Got a raise!"
+}
+
+###
+
+### Delete Record — soft delete (admin only)
+DELETE {{baseUrl}}/records/PASTE_RECORD_ID_HERE
+Authorization: Bearer {{token}}
+
+# ─────────────────────────────────────────
+# DASHBOARD ANALYTICS
+# ─────────────────────────────────────────
+
+### Summary — default (last month)
+GET {{baseUrl}}/dashboard/summary
+Authorization: Bearer {{token}}
+
+###
+
+### Summary — last week
+GET {{baseUrl}}/dashboard/summary?period=week
+Authorization: Bearer {{token}}
+
+###
+
+### Summary — last year
+GET {{baseUrl}}/dashboard/summary?period=year
+Authorization: Bearer {{token}}
+
+###
+
+### Summary — custom date range
+GET {{baseUrl}}/dashboard/summary?startDate=2024-01-01&endDate=2024-08-31
+Authorization: Bearer {{token}}
+
+###
+
+### Category Breakdown — all types
+GET {{baseUrl}}/dashboard/categories
+Authorization: Bearer {{token}}
+
+###
+
+### Category Breakdown — expenses only
+GET {{baseUrl}}/dashboard/categories?type=expense
+Authorization: Bearer {{token}}
+
+###
+
+### Monthly Trends — last 6 months
+GET {{baseUrl}}/dashboard/trends/monthly?months=6
+Authorization: Bearer {{token}}
+
+###
+
+### Weekly Trends — last 4 weeks
+GET {{baseUrl}}/dashboard/trends/weekly?weeks=4
+Authorization: Bearer {{token}}
+
+###
+
+### Recent Activity — last 10 transactions
+GET {{baseUrl}}/dashboard/recent?limit=10
+Authorization: Bearer {{token}}
+
+# ─────────────────────────────────────────
+# USER MANAGEMENT (admin only)
+# ─────────────────────────────────────────
+
+### Get All Users (paginated)
+GET {{baseUrl}}/users?page=1&limit=10
+Authorization: Bearer {{token}}
+
+###
+
+### Get All Users — filter by role
+GET {{baseUrl}}/users?role=analyst
+Authorization: Bearer {{token}}
+
+###
+
+### Get All Users — search by name/email
+GET {{baseUrl}}/users?search=alice
+Authorization: Bearer {{token}}
+
+###
+
+### Get All Users — filter inactive
+GET {{baseUrl}}/users?isActive=false
+Authorization: Bearer {{token}}
+
+###
+
+### Get Single User
+GET {{baseUrl}}/users/PASTE_USER_ID_HERE
+Authorization: Bearer {{token}}
+
+###
+
+### Update User — change role
+PATCH {{baseUrl}}/users/PASTE_USER_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "role": "analyst"
+}
+
+###
+
+### Update User — deactivate account
+PATCH {{baseUrl}}/users/PASTE_USER_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+###
+
+### Delete User (admin only)
+DELETE {{baseUrl}}/users/PASTE_USER_ID_HERE
+Authorization: Bearer {{token}}
+
+# ─────────────────────────────────────────
+# ERROR CASES — verify validation works
+# ─────────────────────────────────────────
+
+### Register with invalid email
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Bad User",
+  "email": "not-an-email",
+  "password": "pass123"
+}
+
+###
+
+### Create record with negative amount
+POST {{baseUrl}}/records
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Bad Record",
+  "amount": -500,
+  "type": "income",
+  "category": "salary"
+}
+
+###
+
+### Access admin route as viewer — expect 403
+### (login as viewer first and use that token)
+GET {{baseUrl}}/users
+Authorization: Bearer VIEWER_TOKEN_HERE
+
+###
+
+### Access protected route without token — expect 401
+GET {{baseUrl}}/records
